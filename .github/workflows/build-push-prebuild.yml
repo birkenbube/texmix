@@ -6,11 +6,48 @@ on: # rebuild any PRs and main branch changes
     branches:
       - main
   schedule:
-    - cron: '0 21 * * *' # build latest image at 21:00 UTC
+    - cron: '0 21 1,15 * *' # follow upstream's twice-monthly release cadence
 
 jobs:
-  build:
+  discover:
     runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.tags.outputs.tags }}
+    steps:
+      - name: Discover upstream tags from danteev/texlive
+        id: tags
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          import urllib.request
+
+          tags = []
+          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              tags = ["edge"]
+          else:
+              url = "https://hub.docker.com/v2/repositories/danteev/texlive/tags?page_size=100"
+              while url:
+                  with urllib.request.urlopen(url) as response:
+                      page = json.load(response)
+                  tags.extend(
+                      tag["name"]
+                      for tag in page["results"]
+                      if tag.get("tag_status") == "active"
+                  )
+                  url = page["next"]
+          print(f"tags={json.dumps(tags)}")
+          PY
+
+  build:
+    needs: discover
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.discover.outputs.tags) }}
+    runs-on: ubuntu-latest
+    env:
+      TEXLIVE_TAG: ${{ matrix.tag }}
     steps:
 
       - name: Checkout (GitHub)
@@ -28,6 +65,7 @@ jobs:
         with:
           subFolder: .github
           imageName: ghcr.io/${{ github.repository }}
+          imageTag: ${{ matrix.tag }}
           # cacheFrom: ghcr.io/${{ github.repository }}
           # Only push image on schedule or push to main branch
           noCache: true

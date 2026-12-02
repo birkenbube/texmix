@@ -1,9 +1,13 @@
 {
-	// This pulls the latest texlive image from Deutschsprachige Anwendervereinigung TeX e.V.,
+	// This pulls a tagged texlive image from Deutschsprachige Anwendervereinigung TeX e.V.,
 	// adds the prebuilt features for VSCode devcontainers and redeploys the image on GHCR.
 	"name": "texmix",
-	// "image": "ghcr.io/dante-ev/texlive:edge",
-	"dockerFile": "Dockerfile",
+	"build": {
+		"dockerfile": "Dockerfile",
+		"args": {
+			"TEXLIVE_TAG": "${localEnv:TEXLIVE_TAG:edge}"
+		}
+	},
 	"features": {
 		"ghcr.io/devcontainers/features/common-utils:2": {
 			"installOhMyZsh": true,

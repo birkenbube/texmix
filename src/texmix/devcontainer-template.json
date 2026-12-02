@@ -1,0 +1,16 @@
+{
+  "id": "texmix",
+  "version": "1.0.0",
+  "name": "TeXmIx",
+  "description": "A LaTeX development container derived from danteev/texlive with VS Code tooling.",
+  "documentationURL": "https://github.com/birkenbube/texmix",
+  "licenseURL": "https://github.com/birkenbube/texmix/blob/main/LICENSE",
+  "options": {
+    "texliveTag": {
+      "type": "string",
+      "proposals": ["latest", "edge"],
+      "default": "latest",
+      "description": "Matches tags on danteev/texlive, see https://hub.docker.com/r/danteev/texlive/tags for available tags."
+    }
+  }
+}

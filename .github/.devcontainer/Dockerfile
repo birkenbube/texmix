@@ -1,4 +1,5 @@
-FROM ghcr.io/dante-ev/texlive:edge
+ARG TEXLIVE_TAG=edge
+FROM danteev/texlive:${TEXLIVE_TAG}
 WORKDIR /tmp/dockerwork
 
 ARG USERNAME=texmix
