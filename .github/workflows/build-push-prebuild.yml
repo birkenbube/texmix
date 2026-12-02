@@ -47,7 +47,7 @@ jobs:
                       year_letter_tag = re.fullmatch(r"(20\d{2})-[A-D]", tag)
                       if tag in {"edge", "latest"} or (
                           year_letter_tag
-                          and int(year_letter_tag.group(1)) >= 2023
+                          and int(year_letter_tag.group(1)) >= 2024
                       ):
                           tags.append(tag)
                   next_link = response.headers.get("Link", "")
