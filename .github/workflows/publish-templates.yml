@@ -1,0 +1,29 @@
+name: Publish Dev Container templates
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - ".github/workflows/publish-templates.yml"
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Publish templates
+        uses: devcontainers/action@v1.4.4
+        with:
+          publish-templates: "true"
+          base-path-to-templates: ./src
+          templates-namespace: ${{ github.repository }}-templates
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

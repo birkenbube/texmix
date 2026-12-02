@@ -1,5 +1,5 @@
 ARG TEXLIVE_TAG=edge
-FROM danteev/texlive:${TEXLIVE_TAG}
+FROM ghcr.io/dante-ev/texlive:${TEXLIVE_TAG}
 WORKDIR /tmp/dockerwork
 
 ARG USERNAME=texmix
@@ -19,7 +19,7 @@ RUN groupadd --gid ${USER_GID} ${USERNAME} && \
     chmod 0440 /etc/sudoers.d/${USERNAME}
 
 # update texlive packages, ignore in case of failed update (e.g. due to "TeX Live installation is older than the remote repository" error)
-RUN tlmgr update --self --all || true
+# RUN tlmgr update --self --all || true
 
 # pre-download ltex-ls (Removed due to ltex+ having very frequent updates)
 # RUN wget -qO- https://github.com/valentjn/ltex-ls/releases/download/15.2.0/ltex-ls-15.2.0-linux-x64.tar.gz | \

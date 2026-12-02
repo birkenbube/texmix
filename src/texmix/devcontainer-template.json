@@ -8,9 +8,25 @@
   "options": {
     "texliveTag": {
       "type": "string",
-      "proposals": ["latest", "edge"],
+      "proposals": [
+        "latest",
+        "edge",
+        "2019-A",
+        "2020-A",
+        "2021-A",
+        "2021-B",
+        "2021-C",
+        "2021-D",
+        "2023-A",
+        "2024-B",
+        "2025-A",
+        "2026-A",
+        "2026-B",
+        "2026-C",
+        "2026-D"
+      ],
       "default": "latest",
-      "description": "Matches tags on danteev/texlive, see https://hub.docker.com/r/danteev/texlive/tags for available tags."
+      "description": "Select an upstream tag prebuilt by texmix. Date-stamped tags are not prebuilt."
     }
   }
 }

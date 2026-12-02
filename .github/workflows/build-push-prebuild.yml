@@ -6,7 +6,7 @@ on: # rebuild any PRs and main branch changes
     branches:
       - main
   schedule:
-    - cron: '0 21 1,15 * *' # follow upstream's twice-monthly release cadence
+    - cron: '0 21 * * *'
 
 jobs:
   discover:
@@ -14,28 +14,45 @@ jobs:
     outputs:
       tags: ${{ steps.tags.outputs.tags }}
     steps:
-      - name: Discover upstream tags from danteev/texlive
+      - name: Discover major upstream tags
         id: tags
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           import os
+          import re
           import urllib.request
+          from urllib.parse import urlencode, urljoin
 
           tags = []
           if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
               tags = ["edge"]
           else:
-              url = "https://hub.docker.com/v2/repositories/danteev/texlive/tags?page_size=100"
+              token_url = "https://ghcr.io/token?" + urlencode({
+                  "service": "ghcr.io",
+                  "scope": "repository:dante-ev/texlive:pull",
+              })
+              with urllib.request.urlopen(token_url) as response:
+                  token = json.load(response)["token"]
+
+              url = "https://ghcr.io/v2/dante-ev/texlive/tags/list?n=1000"
               while url:
-                  with urllib.request.urlopen(url) as response:
+                  request = urllib.request.Request(
+                      url,
+                      headers={"Authorization": f"Bearer {token}"},
+                  )
+                  with urllib.request.urlopen(request) as response:
                       page = json.load(response)
                   tags.extend(
-                      tag["name"]
-                      for tag in page["results"]
-                      if tag.get("tag_status") == "active"
+                      tag
+                      for tag in page["tags"]
+                      if tag in {"edge", "latest"}
+                      or re.fullmatch(r"20\d{2}-[A-D]", tag)
                   )
-                  url = page["next"]
+                  next_link = response.headers.get("Link", "")
+                  next_url = re.search(r'<([^>]+)>;\s*rel="next"', next_link)
+                  url = urljoin(url, next_url.group(1)) if next_url else None
+              tags = sorted(set(tags))
           print(f"tags={json.dumps(tags)}")
           PY
 
@@ -66,9 +83,8 @@ jobs:
           subFolder: .github
           imageName: ghcr.io/${{ github.repository }}
           imageTag: ${{ matrix.tag }}
-          # cacheFrom: ghcr.io/${{ github.repository }}
+          cacheFrom: ghcr.io/${{ github.repository }}:${{ matrix.tag }}
           # Only push image on schedule or push to main branch
-          noCache: true
           push: filter
           refFilterForPush: "refs/heads/main"
           eventFilterForPush: |

@@ -15,12 +15,16 @@ Studio Code, namely:
 - [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils)
 - [git](https://github.com/devcontainers/features/tree/main/src/git)
 
-Prebuilt images are published to `ghcr.io/birkenbube/texmix` mirroring the tags
-from the upstream
-[`danteev/texlive`](https://hub.docker.com/r/danteev/texlive/tags). The
-scheduled workflow refreshes them on the 1st and 15th of each month; pull
-requests build only the `edge` variant. The devcontainer template in
-[`src/texmix`](./src/texmix) defaults to `latest` and accepts any upstream tag.
+Prebuilt images are published to `ghcr.io/birkenbube/texmix` from
+[`ghcr.io/dante-ev/texlive`](https://github.com/dante-ev/docker-texlive). The
+workflow builds `edge`, `latest`, and available year-letter tags (such as
+`2026-A`), skipping date-stamped tags. It checks upstream daily and reuses the
+matching prebuild as a build cache. Pull requests build only `edge`. The
+devcontainer template in [`src/texmix`](./src/texmix) defaults to `latest` and
+offers the prebuilt tags.
+It is published separately as
+`ghcr.io/birkenbube/texmix-templates/texmix:latest` by the template publishing
+workflow.
 
 ## Why?
 
