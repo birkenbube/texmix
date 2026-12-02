@@ -18,9 +18,10 @@ Studio Code, namely:
 Prebuilt images are published to `ghcr.io/birkenbube/texmix` from
 [`ghcr.io/dante-ev/texlive`](https://github.com/dante-ev/docker-texlive). The
 workflow builds `edge`, `latest`, and available year-letter tags (such as
-`2026-A`), skipping date-stamped tags. It checks upstream daily and reuses the
-matching prebuild as a build cache. Pull requests build only `edge`. The
-devcontainer template in [`src/texmix`](./src/texmix) defaults to `latest` and
+`2026-A`), skipping date-stamped tags and legacy <=2023 tags whose Debian
+package repositories are no longer available. It checks upstream daily and
+reuses the matching prebuild as a build cache. Pull requests build only `edge`.
+The devcontainer template in [`src/texmix`](./src/texmix) defaults to `latest` and
 offers the prebuilt tags.
 It is published separately as
 `ghcr.io/birkenbube/texmix-templates/texmix:latest` by the template publishing
